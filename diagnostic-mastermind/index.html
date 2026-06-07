@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnostic DreamCatcher — Business Clan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --black:   #000000;
+  --gray:    #EEEEEE;
+  --gray2:   #D8D8D8;
+  --gray3:   #1a1a1a;
+  --green:   #D5F22F;
+  --green2:  #c4e020;
+  --white:   #ffffff;
+  --text-on-black: #EEEEEE;
+  --text-muted: #888888;
+  --radius: 4px;
+  --radius-md: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--text-on-black);
+  font-family: 'Raleway', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+.wrap { max-width: 680px; margin: 0 auto; padding: 0 20px 80px; }
+
+/* HEADER */
+.site-header {
+  padding: 52px 0 40px;
+  text-align: center;
+  border-bottom: 1px solid #1f1f1f;
+  margin-bottom: 40px;
+}
+.dc-wordmark {
+  font-family: 'Raleway', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 24px;
+}
+.dc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #333;
+  border-radius: 2px;
+  padding: 5px 16px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 24px;
+}
+.dc-badge-dot {
+  width: 5px; height: 5px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+h1 {
+  font-family: 'Raleway', sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  margin-bottom: 10px;
+}
+h1 span { color: var(--green); }
+.site-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* PROGRESS */
+.progress-wrap { margin-bottom: 36px; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-track {
+  height: 2px;
+  background: #1f1f1f;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  transition: width 0.5s ease;
+  width: 0%;
+}
+.steps-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.steps-dots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  transition: all 0.3s;
+}
+.steps-dots span.active { background: var(--green); transform: scale(1.5); }
+.steps-dots span.done { background: #4a5a10; }
+
+/* STEPS */
+.step { display: none; animation: fadeIn 0.3s ease; }
+.step.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARDS */
+.card {
+  background: var(--gray3);
+  border: 1px solid #222;
+  border-radius: var(--radius-md);
+  padding: 28px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--green);
+  margin-bottom: 20px;
+}
+
+/* FIELDS */
+.field-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.field-row:last-child { margin-bottom: 0; }
+.field { flex: 1; }
+.field label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+  background: #000;
+  border: 1px solid #2a2a2a;
+  border-radius: var(--radius);
+  color: var(--text-on-black);
+  font-family: 'Raleway', sans-serif;
+  font-size: 14px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field input:focus { border-color: var(--green); }
+.field input::placeholder { color: #333; }
+
+/* SECTION HEADER */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #1a1a1a;
+}
+.section-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: #111;
+  border: 1px solid #222;
+}
+.section-info { flex: 1; }
+.section-info h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+.section-info span {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.section-pct {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--green);
+  min-width: 54px;
+  text-align: right;
+}
+
+/* SUB SECTION */
+.sub-section { margin-bottom: 28px; }
+.sub-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--green);
+  opacity: 0.6;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sub-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #1f1f1f;
+}
+
+/* QUESTIONS */
+.question {
+  background: #000;
+  border: 1px solid #1f1f1f;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 6px;
+  transition: border-color 0.2s;
+}
+.question:hover { border-color: #333; }
+.q-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.q-label { font-size: 13px; color: var(--gray); flex: 1; line-height: 1.5; font-weight: 400; }
+.q-val {
+  font-size: 20px;
+  font-weight: 700;
+  min-width: 28px;
+  text-align: right;
+  color: var(--green);
+}
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2px;
+  background: #222;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--black);
+  box-shadow: 0 0 0 3px rgba(213,242,47,0.15);
+  transition: transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+.q-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #333;
+  margin-top: 5px;
+  letter-spacing: 0.02em;
+}
+
+/* BUTTONS */
+.nav-row { display: flex; gap: 12px; margin-top: 28px; }
+.btn {
+  flex: 1;
+  padding: 13px 20px;
+  border-radius: var(--radius);
+  font-family: 'Raleway', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid #2a2a2a;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.btn:hover { border-color: #444; color: var(--gray); background: #111; }
+.btn-primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--black);
+}
+.btn-primary:hover { background: var(--green2); border-color: var(--green2); }
+
+/* RESULTS */
+.results-hero {
+  background: var(--green);
+  border-radius: var(--radius-md);
+  padding: 48px 28px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.score-big {
+  font-size: 88px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--black);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.score-pts { font-size: 13px; color: rgba(0,0,0,0.5); font-weight: 600; }
+.score-badge {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 6px 20px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(0,0,0,0.12);
+  color: var(--black);
+  border: 1px solid rgba(0,0,0,0.2);
+}
+
+/* DIM CARDS */
+.dim-cards { display: grid; gap: 8px; margin-bottom: 16px; }
+.dim-card {
+  background: var(--gray3);
+  border: 1px solid #1f1f1f;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  transition: border-color 0.2s;
+}
+.dim-card:hover { border-color: #333; }
+.dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.dim-name { font-size: 14px; font-weight: 600; color: var(--white); }
+.dim-pct { font-size: 20px; font-weight: 700; }
+.dim-bar-bg { height: 2px; background: #222; }
+.dim-bar-fill { height: 100%; transition: width 0.8s ease; }
+.dim-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 10px;
+  border-radius: 2px;
+  margin-top: 10px;
+}
+.dim-tag.green { background: rgba(213,242,47,0.1); color: var(--green); border: 1px solid rgba(213,242,47,0.2); }
+.dim-tag.amber { background: rgba(255,200,50,0.1); color: #ffc832; border: 1px solid rgba(255,200,50,0.2); }
+.dim-tag.red { background: rgba(255,80,80,0.1); color: #ff5050; border: 1px solid rgba(255,80,80,0.2); }
+
+/* RADAR */
+.radar-card {
+  background: var(--gray3);
+  border: 1px solid #1f1f1f;
+  border-radius: var(--radius-md);
+  padding: 28px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.block-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--green);
+  opacity: 0.7;
+  margin-bottom: 20px;
+}
+.radar-wrap { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 1; }
+
+/* PRIORITIES */
+.prio-card {
+  background: var(--gray3);
+  border: 1px solid #1f1f1f;
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.prio-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 18px;
+  letter-spacing: -0.01em;
+}
+.prio-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #111;
+}
+.prio-item:last-child { border-bottom: none; }
+.prio-num {
+  width: 24px; height: 24px;
+  border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.prio-num.red { background: rgba(255,80,80,0.12); color: #ff5050; }
+.prio-num.amber { background: rgba(255,200,50,0.12); color: #ffc832; }
+.prio-text { font-size: 13px; color: var(--gray); line-height: 1.45; }
+.prio-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* SUB GRID */
+.sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+@media(max-width:480px){ .sub-grid{grid-template-columns:1fr} .field-row{flex-direction:column} }
+.sub-item {
+  background: #000;
+  border: 1px solid #1a1a1a;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sub-name { font-size: 11px; color: var(--text-muted); }
+.sub-val { font-size: 15px; font-weight: 700; color: var(--green); }
+
+/* NOTION */
+.notion-section {
+  background: var(--gray3);
+  border: 1px solid #333;
+  border-radius: var(--radius-md);
+  padding: 28px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.notion-section h3 {
+  font-size: 14px; font-weight: 700;
+  color: var(--white); margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.notion-section p { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+.token-wrap {
+  background: #000;
+  border: 1px solid #1f1f1f;
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.token-wrap label {
+  display: block;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+.token-row { display: flex; gap: 8px; }
+.token-wrap input {
+  flex: 1;
+  background: #0a0a0a;
+  border: 1px solid #222;
+  border-radius: var(--radius);
+  color: var(--gray);
+  font-family: monospace; font-size: 12px;
+  padding: 9px 12px; outline: none;
+}
+.token-wrap input:focus { border-color: var(--green); }
+.token-hint { font-size: 10px; color: #2a2a2a; margin-top: 6px; }
+.btn-save {
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: var(--radius);
+  color: var(--gray);
+  font-size: 11px; font-weight: 600;
+  padding: 9px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Raleway', sans-serif;
+  white-space: nowrap;
+}
+.btn-save:hover { border-color: var(--green); color: var(--green); }
+.btn-notion {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--green);
+  border: none;
+  border-radius: var(--radius);
+  padding: 15px 28px;
+  font-family: 'Raleway', sans-serif;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--black);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-notion:hover { background: var(--green2); }
+.btn-notion:disabled { opacity: 0.3; cursor: not-allowed; }
+.notion-status { margin-top: 12px; font-size: 12px; min-height: 18px; }
+.notion-status.ok { color: var(--green); }
+.notion-status.err { color: #ff5050; }
+
+/* DIVIDER */
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 32px 0;
+  font-size: 10px; color: #2a2a2a;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:#1a1a1a; }
+
+/* FOOTER */
+.site-footer { text-align: center; padding-top: 32px; font-size: 10px; color: #2a2a2a; letter-spacing: 0.08em; text-transform: uppercase; }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: #222; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <div class="dc-wordmark">DREAM CATCHER</div>
+    <div class="dc-badge">
+      <span class="dc-badge-dot"></span>
+      Business Clan · Diagnostic mensuel
+    </div>
+    <h1>Mesure ta <span>progression</span></h1>
+    <p class="site-sub">3 dimensions · 89 indicateurs · Résultats instantanés</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="prog-label">Étape 1 / 5</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+    <div class="steps-dots">
+      <span id="dot0" class="active"></span>
+      <span id="dot1"></span>
+      <span id="dot2"></span>
+      <span id="dot3"></span>
+      <span id="dot4"></span>
+    </div>
+  </div>
+
+  <!-- STEP 0 -->
+  <div class="step active" id="step0">
+    <div class="card">
+      <div class="card-title">Tes informations</div>
+      <div class="field-row">
+        <div class="field"><label>Prénom & Nom</label><input type="text" id="f-nom" placeholder="Marie Dupont"></div>
+        <div class="field"><label>Email</label><input type="email" id="f-email" placeholder="marie@exemple.com"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Activité / Projet</label><input type="text" id="f-activite" placeholder="Coach, Consultant…"></div>
+        <div class="field"><label>Stade actuel</label><input type="text" id="f-stade" placeholder="Lancement, Développement…"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="goStep(1)">Commencer le diagnostic →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step" id="step1">
+    <div class="section-head">
+      <div class="section-icon">🧠</div>
+      <div class="section-info">
+        <h2>Mindset, Motivation & Entrepreneuriat</h2>
+        <span>27 indicateurs · Partie I / III</span>
+      </div>
+      <div class="section-pct" id="pct1">—</div>
+    </div>
+    <div id="qs1"></div>
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(0)">← Retour</button>
+      <button class="btn btn-primary" onclick="goStep(2)">Partie II →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step2">
+    <div class="section-head">
+      <div class="section-icon">📣</div>
+      <div class="section-info">
+        <h2>Marketing, Communication & Vente</h2>
+        <span>30 indicateurs · Partie II / III</span>
+      </div>
+      <div class="section-pct" id="pct2">—</div>
+    </div>
+    <div id="qs2"></div>
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(1)">← Retour</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Partie III →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <div class="section-head">
+      <div class="section-icon">⚙️</div>
+      <div class="section-info">
+        <h2>Gestion, Pilotage & Optimisation</h2>
+        <span>32 indicateurs · Partie III / III</span>
+      </div>
+      <div class="section-pct" id="pct3">—</div>
+    </div>
+    <div id="qs3"></div>
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(2)">← Retour</button>
+      <button class="btn btn-primary" onclick="showResults()">Voir mes résultats →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 : Résultats -->
+  <div class="step" id="step4">
+
+    <div class="results-hero">
+      <div class="score-big" id="res-pct">—</div>
+      <div class="score-pts" id="res-pts">— / 890 points</div>
+      <div id="res-badge"></div>
+    </div>
+
+    <div class="dim-cards" id="dim-cards"></div>
+
+    <div class="radar-card">
+      <div class="block-title">Profil radar · 10 sous-dimensions</div>
+      <div class="radar-wrap">
+        <canvas id="radarChart" role="img" aria-label="Radar des scores DreamCatcher"></canvas>
+      </div>
+    </div>
+
+    <div class="prio-card">
+      <div class="prio-card-title">Priorités d'action</div>
+      <div id="prio-list"></div>
+    </div>
+
+    <div class="prio-card">
+      <div class="prio-card-title">Détail par sous-dimension</div>
+      <div class="sub-grid" id="sub-grid"></div>
+    </div>
+
+    <div class="divider">Enregistrer dans Notion</div>
+
+    <div class="notion-section">
+      <h3>Sauvegarder ton diagnostic</h3>
+      <p>Une nouvelle page datée sera créée dans ton espace DreamCatcher Notion</p>
+      <div class="token-wrap">
+        <label>Token d'intégration Notion (stocké localement)</label>
+        <div class="token-row">
+          <input type="password" id="notion-token" placeholder="secret_xxxxxxxxxxxx">
+          <button class="btn-save" onclick="saveToken()">Sauvegarder</button>
+        </div>
+        <div class="token-hint">notion.so/my-integrations → Nouvelle intégration</div>
+      </div>
+      <button class="btn-notion" id="btn-notion" onclick="sendToNotion()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M8 7h8M8 12h8M8 17h4"/>
+        </svg>
+        Enregistrer dans Notion
+      </button>
+      <div class="notion-status" id="notion-status"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(0);resetAll()">Recommencer</button>
+      <button class="btn btn-primary" onclick="window.print()">Imprimer / PDF</button>
+    </div>
+  </div>
+
+  <footer class="site-footer">© DreamCatcher Business Clan · mondreamcatcher.com</footer>
+</div>
+
+<script>
+const PARTS = {
+  p1:{label:'Mindset, Motivation & Entrepreneuriat',max:270,color:'#D5F22F',
+    subs:[
+      {name:'Entrepreneuriat',max:120,qs:[
+        "Expérience indépendant / chef d'entreprise",
+        "Compétences, connaissances, expertise métier",
+        "Perfectionnisme maîtrisé (0 = non, 10 = totalement)",
+        "Capacité de travail importante","Efficacité / efficience","Exigence",
+        "Capacité à passer à l'action rapidement","Autonomie",
+        "Sens de l'écoute active","Aisance à l'oral","Adaptabilité",
+        "Apprentissage & croissance personnelle"
+      ]},
+      {name:'Flamme & Motivation',max:50,qs:[
+        "Vision claire","Objectifs clairs et définis","Mon « Pourquoi » est clair",
+        "Énergie (0 = épuisé, 10 = en pleine forme)","Envie"
+      ]},
+      {name:'Mindset',max:100,qs:[
+        "Positive attitude","Résilience, résistance à l'échec",
+        "Stress / sérénité (0 = stressé, 10 = serein)",
+        "Rapport à l'argent (0 = peur, 10 = sérénité)",
+        "Capacité à voir grand","Légitimité dans le projet (selon moi)",
+        "Légitimité dans le projet (selon les autres)",
+        "Capacité à résoudre les problèmes","Confiance et estime de soi",
+        "Sens des responsabilités et des enjeux"
+      ]}
+    ]},
+  p2:{label:'Marketing, Communication & Vente',max:300,color:'#D5F22F',
+    subs:[
+      {name:'Ton offre',max:70,qs:[
+        "Ma cible client est clairement définie",
+        "Ma cible est étroite (0 = très large, 10 = très précise)",
+        "Mon offre résout un problème / besoin réel",
+        "Ma cible a la capacité financière d'acheter",
+        "Niveau de concurrence (0 = forte, 10 = faible)",
+        "Mon tarif est bien positionné","Mon offre a un impact réel pour le client"
+      ]},
+      {name:'Marketing',max:120,qs:[
+        "Ma présentation met en avant un bénéfice clair",
+        "Ma présentation montre la résolution d'un problème",
+        "Ma présentation est simple et courte",
+        "Ma présentation donne très envie d'acheter",
+        "Mon site internet est efficace","Mes réseaux sociaux sont actifs",
+        "Ma marque (brand) est claire et reconnaissable",
+        "J'ai des témoignages clients",
+        "Je suis facilement trouvable (visibilité)",
+        "Je communique régulièrement",
+        "J'obtiens des retours positifs sur mes communications",
+        "Je suis à l'aise avec le digital"
+      ]},
+      {name:'Vente',max:110,qs:[
+        "J'ai déjà beaucoup vendu mon service actuel",
+        "Je suis à l'aise avec le réseautage",
+        "Tous mes contacts savent ce que je propose",
+        "Je suis à l'aise avec l'acte de vendre",
+        "Je connais précisément toutes les objections",
+        "Je sais répondre à toutes les objections",
+        "J'ai de nouveaux prospects chaque semaine",
+        "Je sais conclure une vente","J'ai une bonne fidélisation client",
+        "J'ai des apporteurs d'affaires / partenaires",
+        "Mes clients me recommandent"
+      ]}
+    ]},
+  p3:{label:'Gestion, Pilotage & Optimisation',max:320,color:'#D5F22F',
+    subs:[
+      {name:'Gestion du temps',max:110,qs:[
+        "Satisfaction de ma répartition pro/perso",
+        "Je planifie et anticipe régulièrement",
+        "Je gère bien les aléas de ma journée",
+        "Je gère les chronovores (téléphone, réseaux…)",
+        "Je sais dire non facilement",
+        "Je sais estimer le temps nécessaire par action",
+        "Je me fixe des objectifs cohérents de tâches",
+        "Je sais établir les priorités et actions rentables",
+        "Je connais mon rythme idéal et m'organise",
+        "Je sais ce que je peux déléguer",
+        "Je sais comment déléguer et à qui"
+      ]},
+      {name:'Pilotage & Stratégie',max:60,qs:[
+        "J'ai déjà fait un business plan","J'ai un PAC clair",
+        "Je fais des to-do lists hebdo / mensuelles",
+        "Je sais toujours quoi faire (clarté)",
+        "Je fais des points réguliers sur mon activité",
+        "J'ai facilement des plans A, B, C"
+      ]},
+      {name:'Gestion financière',max:80,qs:[
+        "J'ai des tableaux de bord avec mes KPI",
+        "J'ai un suivi de trésorerie à jour",
+        "Je suis au clair sur ma marge et mes charges",
+        "Je sais calculer mes charges sociales, TVA, IS",
+        "J'estime être rentable","Ma rémunération est prévue et pilotée",
+        "Je comprends un bilan comptable",
+        "Je maîtrise les principaux régimes fiscaux"
+      ]},
+      {name:'Optimisation & Diversification',max:70,qs:[
+        "Je connais les modèles en franchise",
+        "Je connais les modèles par abonnement",
+        "Je connais les modèles one-shot vs récurrence",
+        "Je sais sur quels leviers agir pour la rentabilité",
+        "J'ai des idées pour diversifier mes revenus",
+        "J'ai déjà pensé à diversifier",
+        "Je gère bien les risques de multiplier les activités"
+      ]}
+    ]}
+};
+
+const vals={};
+function slug(s){return s.replace(/[^a-zA-Z0-9]/g,'_').substring(0,38)}
+
+function buildPart(pk,cid){
+  const p=PARTS[pk];let h='';
+  p.subs.forEach(sub=>{
+    h+=`<div class="sub-section"><div class="sub-label">${sub.name}</div>`;
+    sub.qs.forEach((q,i)=>{
+      const k=`${pk}_${slug(sub.name)}_${i}`;vals[k]=5;
+      h+=`<div class="question">
+        <div class="q-top">
+          <div class="q-label">${q}</div>
+          <div class="q-val" id="v_${k}">5</div>
+        </div>
+        <input type="range" min="0" max="10" value="5" step="1" id="q_${k}"
+          oninput="vals['${k}']=parseInt(this.value);document.getElementById('v_${k}').textContent=this.value;updPct('${pk}')">
+        <div class="q-scale"><span>0 — Non / Jamais</span><span>10 — Oui / Toujours</span></div>
+      </div>`;
+    });
+    h+='</div>';
+  });
+  document.getElementById(cid).innerHTML=h;
+}
+
+function getScore(pk){
+  let t=0;
+  PARTS[pk].subs.forEach(sub=>sub.qs.forEach((_,i)=>{
+    const k=`${pk}_${slug(sub.name)}_${i}`;
+    const el=document.getElementById('q_'+k);
+    t+=el?parseInt(el.value):(vals[k]||5);
+  }));return t;
+}
+function getSubScore(pk,sub){
+  let t=0;
+  sub.qs.forEach((_,i)=>{
+    const k=`${pk}_${slug(sub.name)}_${i}`;
+    const el=document.getElementById('q_'+k);
+    t+=el?parseInt(el.value):(vals[k]||5);
+  });return t;
+}
+function updPct(pk){
+  const s=getScore(pk),m=PARTS[pk].max,p=Math.round(s/m*100);
+  const idx={p1:'1',p2:'2',p3:'3'}[pk];
+  const el=document.getElementById('pct'+idx);
+  if(el)el.textContent=p+'%';
+}
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  for(let i=0;i<5;i++){
+    const d=document.getElementById('dot'+i);
+    if(!d)continue;
+    d.className=i<n?'done':i===n?'active':'';
+  }
+  const p=Math.round(n/4*100);
+  document.getElementById('prog-fill').style.width=p+'%';
+  document.getElementById('prog-pct').textContent=p+'%';
+  document.getElementById('prog-label').textContent=`Étape ${n+1} / 5`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function tag(p){
+  if(p>=80)return{cls:'green',txt:'Point fort'};
+  if(p>=60)return{cls:'amber',txt:'À consolider'};
+  return{cls:'red',txt:'Priorité d\'action'};
+}
+
+function showResults(){
+  const s1=getScore('p1'),s2=getScore('p2'),s3=getScore('p3');
+  const total=s1+s2+s3,gp=Math.round(total/890*100);
+  document.getElementById('res-pct').textContent=gp+'%';
+  document.getElementById('res-pts').textContent=`${total} / 890 points`;
+  const tg=tag(gp);
+  document.getElementById('res-badge').innerHTML=`<span class="score-badge">${tg.txt}</span>`;
+
+  const parts=[
+    {key:'p1',score:s1,...PARTS.p1},
+    {key:'p2',score:s2,...PARTS.p2},
+    {key:'p3',score:s3,...PARTS.p3}
+  ];
+  document.getElementById('dim-cards').innerHTML=parts.map(p=>{
+    const pp=Math.round(p.score/p.max*100),tg=tag(pp);
+    return`<div class="dim-card">
+      <div class="dim-top">
+        <div class="dim-name">${p.label}</div>
+        <div class="dim-pct" style="color:#D5F22F">${pp}%</div>
+      </div>
+      <div class="dim-bar-bg"><div class="dim-bar-fill" style="width:${pp}%;background:#D5F22F"></div></div>
+      <span class="dim-tag ${tg.cls}">${tg.txt}</span>
+    </div>`;
+  }).join('');
+
+  const allLabels=[],allData=[];
+  ['p1','p2','p3'].forEach(pk=>{
+    PARTS[pk].subs.forEach(sub=>{
+      allLabels.push(sub.name);
+      allData.push(Math.round(getSubScore(pk,sub)/sub.max*100));
+    });
+  });
+
+  document.getElementById('sub-grid').innerHTML=allLabels.map((l,i)=>
+    `<div class="sub-item">
+      <span class="sub-name">${l}</span>
+      <span class="sub-val">${allData[i]}%</span>
+    </div>`
+  ).join('');
+
+  const prios=[...allLabels.map((l,i)=>({l,p:allData[i]}))].sort((a,b)=>a.p-b.p).slice(0,5);
+  document.getElementById('prio-list').innerHTML=prios.map((x,i)=>{
+    const tg=tag(x.p);
+    return`<div class="prio-item">
+      <div class="prio-num ${tg.cls}">${i+1}</div>
+      <div>
+        <div class="prio-text">${x.l}</div>
+        <div class="prio-meta">${x.p}% · ${tg.txt}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  goStep(4);
+  setTimeout(()=>{
+    if(window._rc)window._rc.destroy();
+    window._rc=new Chart(document.getElementById('radarChart'),{
+      type:'radar',
+      data:{
+        labels:allLabels,
+        datasets:[{
+          label:'Profil',data:allData,
+          backgroundColor:'rgba(213,242,47,0.07)',
+          borderColor:'#D5F22F',
+          pointBackgroundColor:'#D5F22F',
+          pointRadius:3,borderWidth:1.5
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:true,
+        plugins:{legend:{display:false}},
+        scales:{r:{
+          min:0,max:100,
+          ticks:{stepSize:25,font:{size:10},backdropColor:'transparent',color:'#333'},
+          pointLabels:{font:{size:10},color:'#666'},
+          grid:{color:'#1a1a1a'},
+          angleLines:{color:'#1a1a1a'}
+        }}
+      }
+    });
+  },150);
+
+  const tok=localStorage.getItem('dc_notion_tok');
+  if(tok)document.getElementById('notion-token').value=tok;
+}
+
+function saveToken(){
+  const t=document.getElementById('notion-token').value.trim();
+  if(t)localStorage.setItem('dc_notion_tok',t);
+  const s=document.getElementById('notion-status');
+  s.className='notion-status ok';s.textContent='✓ Token enregistré';
+  setTimeout(()=>s.textContent='',3000);
+}
+
+async function sendToNotion(){
+  const token=document.getElementById('notion-token').value.trim()||localStorage.getItem('dc_notion_tok');
+  if(!token){
+    const s=document.getElementById('notion-status');
+    s.className='notion-status err';s.textContent='⚠ Entre ton token Notion d\'abord';return;
+  }
+  const btn=document.getElementById('btn-notion');
+  const s=document.getElementById('notion-status');
+  btn.disabled=true;btn.textContent='Envoi en cours…';
+
+  const nom=document.getElementById('f-nom').value||'Membre';
+  const email=document.getElementById('f-email').value||'';
+  const activite=document.getElementById('f-activite').value||'';
+  const stade=document.getElementById('f-stade').value||'';
+  const s1=getScore('p1'),s2=getScore('p2'),s3=getScore('p3');
+  const total=s1+s2+s3,gp=Math.round(total/890*100);
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+
+  const allLabels=[],allData=[];
+  ['p1','p2','p3'].forEach(pk=>PARTS[pk].subs.forEach(sub=>{
+    allLabels.push(sub.name);
+    allData.push(Math.round(getSubScore(pk,sub)/sub.max*100));
+  }));
+  const subTable=allLabels.map((l,i)=>`| ${l} | ${allData[i]}% |`).join('\n');
+  const prios=[...allLabels.map((l,i)=>({l,p:allData[i]}))].sort((a,b)=>a.p-b.p).slice(0,5);
+  const prioStr=prios.map((x,i)=>`${i+1}. **${x.l}** — ${x.p}%`).join('\n');
+
+  const PARENT='3785ec5e3de081f59323e9a76132540b';
+  const title=`📊 Diagnostic — ${nom} — ${now.toLocaleDateString('fr-FR')} (${gp}%)`;
+  const content=`> **Programme** : DreamCatcher Business Clan | **Date** : ${dateStr}
+> **Email** : ${email} | **Activité** : ${activite} | **Stade** : ${stade}
+
+---
+
+## 📊 Scores globaux
+
+| Dimension | Score | Max | % |
+|---|---|---|---|
+| 🧠 Mindset, Motivation & Entrepreneuriat | ${s1} | 270 | ${Math.round(s1/270*100)}% |
+| 📣 Marketing, Communication & Vente | ${s2} | 300 | ${Math.round(s2/300*100)}% |
+| ⚙️ Gestion, Pilotage & Optimisation | ${s3} | 320 | ${Math.round(s3/320*100)}% |
+| **TOTAL** | **${total}** | **890** | **${gp}%** |
+
+---
+
+## 📈 Sous-dimensions
+
+| Dimension | % |
+|---|---|
+${subTable}
+
+---
+
+## 🎯 Priorités d'action
+
+${prioStr}
+
+---
+
+## 💬 Notes du coach
+
+*À compléter après la session Business Clan*
+
+---
+
+## 📅 Prochaine session
+
+- **Date** : —
+- **Objectif** : —
+- **Engagement** : —`;
+
+  try{
+    const res=await fetch('https://api.notion.com/v1/pages',{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json','Notion-Version':'2022-06-28'},
+      body:JSON.stringify({
+        parent:{page_id:PARENT},
+        icon:{emoji:'📊'},
+        properties:{title:{title:[{text:{content:title}}]}},
+        children:[
+          {object:'block',type:'callout',callout:{
+            rich_text:[{type:'text',text:{content:`Score global : ${gp}% — ${total}/890 pts — ${dateStr}`}}],
+            icon:{emoji:gp>=80?'🌟':gp>=60?'📈':'🎯'},
+            color:gp>=80?'green_background':gp>=60?'yellow_background':'orange_background'
+          }},
+          {object:'block',type:'paragraph',paragraph:{rich_text:[{type:'text',text:{content:content}}]}}
+        ]
+      })
+    });
+    if(res.ok){
+      const d=await res.json();
+      s.className='notion-status ok';
+      s.innerHTML=`✓ Page créée ! <a href="${d.url}" target="_blank" style="color:#D5F22F;text-decoration:underline">Ouvrir dans Notion →</a>`;
+      btn.textContent='✓ Enregistré dans Notion';
+    }else{
+      const e=await res.json();throw new Error(e.message||'Erreur API');
+    }
+  }catch(e){
+    s.className='notion-status err';s.textContent=`⚠ Erreur : ${e.message}`;
+    btn.disabled=false;
+    btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7h8M8 12h8M8 17h4"/></svg> Réessayer';
+  }
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type=range]').forEach(el=>el.value=5);
+}
+
+buildPart('p1','qs1');
+buildPart('p2','qs2');
+buildPart('p3','qs3');
+
+const tok=localStorage.getItem('dc_notion_tok');
+if(tok&&document.getElementById('notion-token'))
+  document.getElementById('notion-token').value=tok;
+</script>
+</body>
+</html>
